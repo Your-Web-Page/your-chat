@@ -1,5 +1,5 @@
 x-chatwoot-base: &chatwoot-base
-  image: ghcr.io/your-web-page/your-chat:deps
+  image: ghcr.io/your-web-page/your-chat:latest-ce
   restart: unless-stopped
   volumes:
     - chatwoot-storage:/app/storage
