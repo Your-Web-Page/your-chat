@@ -1,0 +1,11 @@
+branding:
+  INSTALLATION_NAME: "Your Chat"
+  BRAND_NAME: "Your Chat"
+  BRAND_URL: "https://github.com/Your-Web-Page/your-chat"
+  WIDGET_BRAND_URL: "https://github.com/Your-Web-Page/your-chat"
+  TERMS_URL: "https://github.com/Your-Web-Page/your-chat"
+  PRIVACY_URL: "https://github.com/Your-Web-Page/your-chat"
+  LOGO: "/brand-assets/logo.svg"
+  LOGO_DARK: "/brand-assets/logo_dark.svg"
+  LOGO_THUMBNAIL: "/brand-assets/logo_thumbnail.svg"
+  DISPLAY_MANIFEST: false

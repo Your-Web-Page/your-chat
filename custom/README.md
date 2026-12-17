@@ -24,6 +24,29 @@ No code from `enterprise/` is used or copied. OpenAI models are chosen through t
    - removes enterprise/paid feature cards and billing/plan/upgrade sections from **Super Admin → Settings**
    - `custom/strip_paid_ui.sh` empties all paywall, trial, and billing Vue components during the build
    - the customer Stripe integration (viewing a contact's Stripe payments) is not Chatwoot billing and stays in place
+4. **Your Chat branding and logo**:
+   - overrides `INSTALLATION_NAME`, `BRAND_NAME`, `BRAND_URL`, `WIDGET_BRAND_URL`, `TERMS_URL`, `PRIVACY_URL`, `LOGO`, `LOGO_DARK`, `LOGO_THUMBNAIL`, and `DISPLAY_MANIFEST` in `GlobalConfig`, so existing and fresh databases use the fork brand without editing upstream config or running a database update
+   - logo files live in `custom/brand-assets/` and are copied over `public/brand-assets/` during the Docker build; upstream tracked assets are unchanged
+   - Super Admin brand and standalone views are overridden in `custom/app/views/super_admin/application/`
+
+## Branding settings
+
+Defaults are in `custom/config/branding.yml`. Override any of them in `.env` with the same name:
+
+```bash
+INSTALLATION_NAME=Your Chat
+BRAND_NAME=Your Chat
+BRAND_URL=https://github.com/Your-Web-Page/your-chat
+WIDGET_BRAND_URL=https://github.com/Your-Web-Page/your-chat
+TERMS_URL=https://github.com/Your-Web-Page/your-chat
+PRIVACY_URL=https://github.com/Your-Web-Page/your-chat
+LOGO=/brand-assets/logo.svg
+LOGO_DARK=/brand-assets/logo_dark.svg
+LOGO_THUMBNAIL=/brand-assets/logo_thumbnail.svg
+DISPLAY_MANIFEST=false
+```
+
+Replace the three SVG files in `custom/brand-assets/` to use your own logo. No database runner or Super Admin Enterprise branding page is needed.
 
 ## Core hook lines (keep on fork updates)
 
@@ -42,6 +65,10 @@ Everything else is in `custom/`:
 - `custom/config/load.rb`: adds `custom/app/*`, `custom/lib`, `custom/db/migrate`, and loads `custom/config/initializers/*.rb`.
 - `custom/config/llm.yml` and `custom/config/initializers/01_llm_models.rb`: adds the `ai_assistant` feature to `Llm::Models` without editing `config/llm.yml`, and defines the AI provider presets.
 - `custom/config/initializers/02_routes.rb`: adds `/api/v1/accounts/:account_id/custom_ai/*` routes.
+- `custom/config/initializers/04_branding.rb`, `custom/lib/custom/branding.rb`, `custom/lib/custom/branding_extension.rb`, `custom/config/branding.yml`: overrides branding values from env/defaults.
+- `custom/brand-assets/`: default logo, dark logo, and thumbnail SVG files. `docker/Dockerfile` copies them over `public/brand-assets/` in the app build.
+- `custom/app/views/super_admin/application/`: Super Admin brand and standalone login views using the fork brand.
+- `custom/lib/tasks/custom_db.rake`: runs pending migrations before Rails 8's `db:seed` pending check. This lets `bundle exec rails db:chatwoot_prepare` work on a fresh database with the custom migrations.
 - `custom/app/models/custom/account.rb` and `message.rb`: extend `Account` and `Message` through the existing `prepend_mod_with` extension points.
 - `custom/app/services/custom/ai_assistant/`: reply service, prompt builder, knowledge search, chat completion, enqueue trigger.
 - `custom/app/controllers/api/v1/accounts/custom_ai/`: settings, branding, knowledge entries, test message APIs.
@@ -79,7 +106,7 @@ The script changes only the build copy; keep the tracked files clean. The runtim
 ## Setup
 
 1. Install dependencies as usual (`bundle install && pnpm install`).
-2. Run the custom migrations: `bundle exec rails db:migrate` (two files in `custom/db/migrate/`).
+2. Run the custom migrations: `bundle exec rails db:migrate` (two files in `custom/db/migrate/`). Production's `bundle exec rails db:chatwoot_prepare` also applies them automatically on a fresh or existing database.
 3. Add an API key to `.env` (or the environment) for the provider you want:
 
    ```bash

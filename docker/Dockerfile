@@ -97,6 +97,9 @@ WORKDIR /app
 
 COPY . /app
 
+# Use the fork's logo files in the final image without editing upstream assets.
+RUN cp -r custom/brand-assets/. public/brand-assets/
+
 # creating a log directory so that image wont fail when RAILS_LOG_TO_STDOUT is false
 # https://github.com/chatwoot/chatwoot/issues/701
 RUN mkdir -p /app/log

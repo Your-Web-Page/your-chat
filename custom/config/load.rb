@@ -33,6 +33,9 @@ Rails.application.configure do
 
   config.paths['db/migrate'] << custom_root.join('db', 'migrate').to_s
 
+  custom_tasks = custom_root.join('lib', 'tasks')
+  config.paths['lib/tasks'] << custom_tasks.to_s if custom_tasks.exist?
+
   views_path = custom_root.join('app', 'views')
   config.paths['app/views'].unshift(views_path.to_s) if views_path.exist?
 end
