@@ -35,8 +35,7 @@ No code from `enterprise/` is used or copied. OpenAI models are chosen through t
 - `app/javascript/dashboard/routes/dashboard/Dashboard.vue`: disables the upgrade page.
 - `app/javascript/dashboard/routes/dashboard/settings/components/BasePaywallModal.vue`: replaces the paywall modal with an empty component.
 - `app/javascript/dashboard/routes/dashboard/helpcenter/pages/HelpCenterPageRouteView.vue`: removes the help center upgrade page fallback.
-- `.github/workflows/publish_foss_docker.yml`: runs `custom/strip_paid_ui.sh` after the enterprise strip step.
-- `.github/workflows/run_foss_spec.yml`: runs `bundle exec rake db:migrate` after `db:schema:load` so CI creates the custom tables.
+- `.github/workflows/ci.yml`: the only workflow. On push to `develop` or `main`, it runs tests and the amd64 CE image build in parallel, then creates a release tag if every job passes.
 
 Everything else is in `custom/`:
 
@@ -54,13 +53,20 @@ Everything else is in `custom/`:
 - `custom/frontend/paid_strip/`: sidebar menu filter and router guard for paid routes.
 - `custom/strip_paid_ui.sh`: build-time script that empties payment, trial, and billing Vue components and Super Admin upgrade buttons.
 
-## Docker images
+## Docker images and releases
 
-The FOSS workflow publishes `ghcr.io/your-web-page/your-chat:<branch>-ce` (and `latest-ce` for `master`). The `develop` branch image is `ghcr.io/your-web-page/your-chat:develop-ce`, which `docker-compose.production.yaml` uses. The workflow logs in to GHCR with the repository `GITHUB_TOKEN` and needs `packages: write` permission. If the package is private, log in with `docker login ghcr.io` before pulling.
+`.github/workflows/ci.yml` runs on every push to `develop` or `main`:
+
+- it runs backend lint, frontend lint, frontend tests, and the 16-shard backend test matrix
+- it builds and pushes a `linux/amd64` CE image to `ghcr.io/your-web-page/your-chat:develop-ce` and `:latest-ce` in parallel with the tests
+- it uses GitHub Actions caching for Bundler, pnpm, and Docker Buildx layers
+- after all tests and the image build pass, it creates and pushes an annotated release tag `v<run_number>` (for example `v1`)
+
+If the repository package is private, log in with `docker login ghcr.io` before pulling. If an external webhook must receive the tag event from a non-`GITHUB_TOKEN` actor, use a personal access token secret for the tag push. The old enterprise publish workflow and other upstream workflows are removed; only `ci.yml` remains.
 
 ## Payment/upgrade strip in your build
 
-The Docker build workflow already runs `custom/strip_paid_ui.sh` after `rm -rf enterprise`. If you use another build pipeline, run it in the build copy after removing `enterprise/` and before building frontend assets:
+The CI build runs `custom/strip_paid_ui.sh` after `rm -rf enterprise`. If you use another build pipeline, run it in the build copy after removing `enterprise/` and before building frontend assets:
 
 ```bash
 rm -rf enterprise spec/enterprise
