@@ -30,6 +30,7 @@ No code from `enterprise/` is used or copied. OpenAI models are chosen through t
    - Super Admin brand and standalone views are overridden in `custom/app/views/super_admin/application/`
    - fresh deployments show the onboarding form even when the Redis onboarding key set by `db:seed` is missing (for example after Redis data is cleared), as long as the database has no users
 5. **Super Admin forms behind an HTTPS proxy**: in production, Rails assumes the reverse proxy ended TLS, so `request.base_url` uses `https://` even when Cloudflare connects to the origin over HTTP. Without this, Super Admin form posts fail with 422 (`InvalidAuthenticityToken`) because Rails sees `http://` while the browser sends an `https://` origin. Keep `FORCE_SSL=false` behind Cloudflare Flexible SSL to avoid redirect loops. Set `ASSUME_SSL=false` only for a plain-HTTP production site.
+6. **Account feature toggles in Super Admin**: the CE build removes `enterprise/`, which also removes the account features field. The custom dashboard extension adds free account feature checkboxes to the Super Admin account edit form and a Features tab on the account page. Paid and enterprise features stay hidden.
 
 ## Branding settings
 
@@ -81,6 +82,7 @@ Everything else is in `custom/`:
 - `custom/spec/`: RSpec tests for the fork features.
 - `custom/app/views/super_admin/settings/show.html.erb`: trimmed Super Admin settings view without billing, plan, upgrade, or locked feature sections.
 - `custom/lib/custom/super_admin_features_extension.rb` and `custom/config/initializers/03_strip_paid_ui.rb`: filters enterprise and paid feature cards from Super Admin settings.
+- `custom/lib/custom/account_dashboard_extension.rb`, `custom/config/initializers/07_account_features.rb`, `custom/app/fields/custom/account_features_field.rb`, and `custom/app/views/fields/account_features_field/`: add free account feature toggles to Super Admin account pages in the CE build.
 - `custom/frontend/paid_strip/`: sidebar menu filter and router guard for paid routes.
 - `custom/strip_paid_ui.sh`: build-time script that empties payment, trial, and billing Vue components and Super Admin upgrade buttons.
 
