@@ -830,6 +830,13 @@ const menuItems = computed(() => {
           icon: 'i-lucide-briefcase',
           to: accountScopedRoute('general_settings_index'),
         },
+        {
+          name: 'Settings AI Assistant',
+          label: t('CUSTOM_AI_ASSISTANT.TITLE'),
+          icon: 'i-lucide-sparkles',
+          to: accountScopedRoute('custom_ai_assistant_settings'),
+          activeOn: ['custom_ai_assistant_settings'],
+        },
         // {
         //   name: 'Settings Captain',
         //   label: t('SIDEBAR.CAPTAIN_AI'),

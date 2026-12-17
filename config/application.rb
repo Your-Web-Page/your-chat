@@ -118,3 +118,8 @@ module Chatwoot
     encryption_configured?
   end
 end
+
+# --- Custom extension hook (keep this block when updating the fork) ---
+# All fork changes live under custom/. See custom/README.md.
+custom_entrypoint = File.expand_path('../custom/config/load.rb', __dir__)
+require custom_entrypoint if File.exist?(custom_entrypoint)

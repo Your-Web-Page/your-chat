@@ -1,0 +1,59 @@
+# Model choices for the custom AI assistant.
+# All providers use an OpenAI-compatible /chat/completions endpoint.
+# Edit this file to add or change providers and models.
+custom_providers:
+  openai:
+    display_name: 'OpenAI'
+    base_url: 'https://api.openai.com/v1'
+    default_model: 'gpt-6-luna'
+    models:
+      - gpt-6-luna
+      - gpt-6.1-terra
+      - gpt-6-sol
+      - gpt-5.1
+      - gpt-5.2
+    api_key_env: 'OPENAI_API_KEY'
+    base_url_env: 'OPENAI_BASE_URL'
+    api_key_config: 'CUSTOM_AI_API_KEY'
+    base_url_config: 'CUSTOM_AI_BASE_URL'
+  gemini:
+    display_name: 'Google Gemini'
+    base_url: 'https://generativelanguage.googleapis.com/v1beta/openai'
+    default_model: 'gemini-3.8-flash'
+    models:
+      - gemini-3.8-flash
+      - gemini-3.7-flash
+      - gemini-4-carbon
+      - gemini-4-neon
+    api_key_env: 'GEMINI_API_KEY'
+    fallback_api_key_env: 'GOOGLE_API_KEY'
+    base_url_env: 'GEMINI_BASE_URL'
+    api_key_config: 'CUSTOM_AI_GEMINI_API_KEY'
+    base_url_config: 'CUSTOM_AI_GEMINI_BASE_URL'
+  nvidia:
+    display_name: 'NVIDIA Nemotron'
+    base_url: 'https://integrate.api.nvidia.com/v1'
+    default_model: 'nvidia/nemotron-3.5-lightning-30b-a3b'
+    models:
+      - nvidia/nemotron-3.5-lightning-30b-a3b
+      - nvidia/nemotron-3-ultra-550b-a55b
+      - nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+      - nvidia/nemotron-3.5-super-vl-120b-a12b
+    api_key_env: 'NVIDIA_API_KEY'
+    fallback_api_key_env: 'NVIDIA_NIM_API_KEY'
+    base_url_env: 'NVIDIA_BASE_URL'
+    api_key_config: 'CUSTOM_AI_NVIDIA_API_KEY'
+    base_url_config: 'CUSTOM_AI_NVIDIA_BASE_URL'
+
+# Models must exist in the main config/llm.yml. gpt-6-luna is active and is
+# OpenAI's recommended replacement for older gpt-4o models.
+features:
+  ai_assistant:
+    reasoning_effort: none
+    models:
+      - gpt-6-luna
+      - gpt-6.1-terra
+      - gpt-6-sol
+      - gpt-5.1
+      - gpt-5.2
+    default: gpt-6-luna

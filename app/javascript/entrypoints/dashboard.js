@@ -18,6 +18,8 @@ import { sync } from 'vuex-router-sync';
 import { createPinia } from 'pinia';
 import router, { initalizeRouter } from 'dashboard/routes';
 import store from 'dashboard/store';
+// Fork extension entry point. Keep this line when updating the fork.
+import 'custom/ai_assistant/index.js';
 import constants from 'dashboard/constants/globals';
 import * as Sentry from '@sentry/vue';
 import {
