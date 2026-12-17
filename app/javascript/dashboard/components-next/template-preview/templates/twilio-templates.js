@@ -129,18 +129,18 @@ export const twilioTemplates = [
     template_type: 'quick_reply',
   },
   {
-    body: 'What type of Your Chat installation are you using? Select "Your Chat Cloud" if you are using app.chatwoot.com, otherwise select "Self-hosted Your Chat".',
+    body: 'What type of Chatwoot installation are you using? Select "Chatwoot Cloud" if you are using app.chatwoot.com, otherwise select "Self-hosted Chatwoot".',
     types: {
       'twilio/quick-reply': {
-        body: 'What type of Your Chat installation are you using? Select "Your Chat Cloud" if you are using app.chatwoot.com, otherwise select "Self-hosted Your Chat".',
+        body: 'What type of Chatwoot installation are you using? Select "Chatwoot Cloud" if you are using app.chatwoot.com, otherwise select "Self-hosted Chatwoot".',
         actions: [
           {
-            id: 'Your Chat Cloud_payload',
-            title: 'Your Chat Cloud',
+            id: 'Chatwoot Cloud_payload',
+            title: 'Chatwoot Cloud',
           },
           {
             id: 'Self-hosted Chatwoot_payload',
-            title: 'Self-hosted Your Chat',
+            title: 'Self-hosted Chatwoot',
           },
         ],
       },

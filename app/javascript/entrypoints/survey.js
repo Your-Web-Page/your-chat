@@ -3,7 +3,6 @@ import { createI18n } from 'vue-i18n';
 import VueDOMPurifyHTML from 'vue-dompurify-html';
 import store from '../survey/store';
 import i18nMessages from '../survey/i18n';
-import { localizeBrandMessages } from 'custom/brand/i18n.js';
 import App from '../survey/App.vue';
 import { domPurifyConfig } from '../shared/helpers/HTMLSanitizer';
 
@@ -11,7 +10,7 @@ const app = createApp(App);
 const i18n = createI18n({
   legacy: false,
   locale: 'en',
-  messages: localizeBrandMessages(i18nMessages),
+  messages: i18nMessages,
 });
 
 app.use(i18n);

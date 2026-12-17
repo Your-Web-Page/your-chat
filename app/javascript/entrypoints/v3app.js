@@ -2,7 +2,6 @@ import { createApp } from 'vue';
 import { createI18n } from 'vue-i18n';
 
 import i18nMessages from 'dashboard/i18n';
-import { localizeBrandMessages } from 'custom/brand/i18n.js';
 import * as Sentry from '@sentry/vue';
 import {
   initializeAnalyticsEvents,
@@ -22,7 +21,7 @@ const i18n = createI18n({
   legacy: false, // https://github.com/intlify/vue-i18n/issues/1902
   locale: 'en',
   fallbackLocale: 'en',
-  messages: localizeBrandMessages(i18nMessages),
+  messages: i18nMessages,
 });
 
 const app = createApp(App);

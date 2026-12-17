@@ -22,7 +22,7 @@ const props = defineProps({
   },
   codepenTitle: {
     type: String,
-    default: 'Your Chat Codepen',
+    default: 'Chatwoot Codepen',
   },
 });
 

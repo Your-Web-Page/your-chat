@@ -228,7 +228,7 @@ RSpec.describe User do
 
         expect(uri).to include('otpauth://totp/')
         expect(uri).to include(CGI.escape(user.email))
-        expect(CGI.unescape(uri)).to include('Your Chat')
+        expect(uri).to include('Chatwoot')
       end
     end
 

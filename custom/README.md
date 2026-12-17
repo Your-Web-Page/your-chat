@@ -28,8 +28,6 @@ No code from `enterprise/` is used or copied. OpenAI models are chosen through t
    - overrides `INSTALLATION_NAME`, `BRAND_NAME`, `BRAND_URL`, `WIDGET_BRAND_URL`, `TERMS_URL`, `PRIVACY_URL`, `LOGO`, `LOGO_DARK`, `LOGO_THUMBNAIL`, and `DISPLAY_MANIFEST` in `GlobalConfig`, so existing and fresh databases use the fork brand without editing upstream config or running a database update
    - logo files live in `custom/brand-assets/` and are copied over `public/brand-assets/` during the Docker build; upstream tracked assets are unchanged
    - Super Admin brand and standalone views are overridden in `custom/app/views/super_admin/application/`
-   - translated UI text is changed from "Chatwoot" to the configured brand at runtime for the dashboard, auth pages, widget, survey, help center, and backend emails; URLs and identifier-like names such as `app.chatwoot.com` or `X-Chatwoot-Client-Version` stay unchanged
-   - visible hardcoded brand labels in mailers, emails, MFA issuer, setup messages, and Super Admin status pages use "Your Chat"
    - fresh deployments show the onboarding form even when the Redis onboarding key set by `db:seed` is missing (for example after Redis data is cleared), as long as the database has no users
 
 ## Branding settings
@@ -55,9 +53,7 @@ Replace the three SVG files in `custom/brand-assets/` to use your own logo. No d
 
 - `config/application.rb`: loads `custom/config/load.rb` at the end of the file.
 - `vite.shared.ts`: adds the `custom` alias for `custom/frontend`.
-- `app/javascript/entrypoints/dashboard.js`: imports `custom/ai_assistant/index.js` (which also loads `custom/frontend/paid_strip/index.js`) and applies `custom/frontend/brand/i18n.js` to the translation messages.
-- `app/javascript/entrypoints/v3app.js`, `widget.js`, `survey.js`: apply `custom/frontend/brand/i18n.js` to the translation messages.
-- Core email sender, mailer body, MFA issuer, onboarding Redis fallback, and Super Admin status labels use the fork brand as listed in the files below.
+- `app/javascript/entrypoints/dashboard.js`: imports `custom/ai_assistant/index.js` (which also loads `custom/frontend/paid_strip/index.js`).
 - `app/javascript/dashboard/components-next/sidebar/Sidebar.vue`: adds the "AI Assistant" settings menu item, filters paid menu entries, and removes the sidebar trial card.
 - `app/javascript/dashboard/App.vue`: removes the payment pending banner.
 - `app/javascript/dashboard/routes/dashboard/Dashboard.vue`: disables the upgrade page.
@@ -71,7 +67,6 @@ Everything else is in `custom/`:
 - `custom/config/llm.yml` and `custom/config/initializers/01_llm_models.rb`: adds the `ai_assistant` feature to `Llm::Models` without editing `config/llm.yml`, and defines the AI provider presets.
 - `custom/config/initializers/02_routes.rb`: adds `/api/v1/accounts/:account_id/custom_ai/*` routes.
 - `custom/config/initializers/04_branding.rb`, `custom/lib/custom/branding.rb`, `custom/lib/custom/branding_extension.rb`, `custom/config/branding.yml`: overrides branding values from env/defaults.
-- `custom/config/initializers/05_brand_i18n.rb`, `custom/lib/custom/brand_i18n.rb`, `custom/lib/custom/brand_i18n_extension.rb`, `custom/frontend/brand/i18n.js`: replace "Chatwoot" in translated text with the configured brand.
 - `custom/config/initializers/06_onboarding.rb`, `custom/lib/custom/installation_onboarding.rb`, `custom/lib/custom/dashboard_onboarding_extension.rb`, `custom/lib/custom/onboarding_controller_extension.rb`: show onboarding on fresh databases even when the Redis key is missing.
 - `custom/brand-assets/`: default logo, dark logo, and thumbnail SVG files. `docker/Dockerfile` copies them over `public/brand-assets/` in the app build.
 - `custom/app/views/super_admin/application/`: Super Admin brand and standalone login views using the fork brand.
