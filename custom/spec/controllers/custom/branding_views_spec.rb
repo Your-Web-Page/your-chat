@@ -24,6 +24,20 @@ RSpec.describe 'Custom branding on public pages', type: :request do
     end
   end
 
+  describe 'installation onboarding page' do
+    it 'uses the Your Chat brand in the heading' do
+      Redis::Alfred.set(Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING, true)
+
+      get '/installation/onboarding'
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('Howdy, Welcome to Your Chat')
+      expect(response.body).not_to include('Welcome to Chatwoot')
+    ensure
+      Redis::Alfred.delete(Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING)
+    end
+  end
+
   describe 'help center footer' do
     let(:portal) { create(:portal, slug: 'custom-branding-portal', account: account, config: { layout: 'classic' }) }
 

@@ -1,5 +1,6 @@
 <%# locals: (heading:) -%>
 <% brand_name = GlobalConfig.get_value('INSTALLATION_NAME').presence || GlobalConfig.get_value('BRAND_NAME').presence || 'Your Chat' %>
+<% branded_heading = heading.to_s.gsub(/chatwoot/i, brand_name) %>
 <% logo = GlobalConfig.get_value('LOGO').presence || '/brand-assets/logo.svg' %>
 <% logo_dark = GlobalConfig.get_value('LOGO_DARK').presence || '/brand-assets/logo_dark.svg' %>
 <!DOCTYPE html>
@@ -20,7 +21,7 @@
     <main class="relative mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
       <img src="<%= logo %>" alt="<%= brand_name %>" class="mx-auto h-8 w-auto dark:hidden">
       <img src="<%= logo_dark %>" alt="<%= brand_name %>" class="mx-auto hidden h-8 w-auto dark:block">
-      <h1 class="mt-6 text-center font-interDisplay text-2xl font-semibold tracking-tight"><%= heading %></h1>
+      <h1 class="mt-6 text-center font-interDisplay text-2xl font-semibold tracking-tight"><%= branded_heading %></h1>
       <div class="rounded-xl border border-n-weak bg-n-solid-1 mt-8 p-6 sm:p-8">
         <% if flash[:error].present? %>
           <%= render "super_admin/application/alert", extra: "mb-4" do %>
