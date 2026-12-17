@@ -3,7 +3,8 @@
 module Custom::BrandingExtension
   def get(*args)
     config = super
-    Custom::Branding.values.each do |key, value|
+    branding_values = Custom::Branding.values
+    branding_values.each do |key, value|
       config[key] = value if config.key?(key)
     end
     config

@@ -24,7 +24,7 @@ module Custom::Branding
     def env_overrides
       defaults.keys.each_with_object({}) do |key, result|
         value = ENV.fetch(key, nil)
-        next if value.nil? || value.empty?
+        next if value.blank?
 
         result[key] = value
       end
