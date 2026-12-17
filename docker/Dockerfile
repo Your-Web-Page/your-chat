@@ -1,3 +1,7 @@
+# Dependency image target. CI sets DEPS_IMAGE to the image saved in GHCR so
+# builds skip gem and pnpm install. Local builds use the pre-builder stage.
+ARG DEPS_IMAGE=pre-builder
+
 # pre-build stage
 FROM node:24.22.1-alpine as node
 
@@ -84,6 +88,13 @@ RUN if [ "$RAILS_ENV" = "production" ]; then \
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm i
 
+# App build stage. In CI, DEPS_IMAGE points to the saved dependency image, so
+# this stage only copies the app and compiles assets. Local builds use the
+# pre-builder stage above.
+FROM ${DEPS_IMAGE} AS app-builder
+
+WORKDIR /app
+
 COPY . /app
 
 # creating a log directory so that image wont fail when RAILS_LOG_TO_STDOUT is false
@@ -155,11 +166,11 @@ RUN if [ "$RAILS_ENV" != "production" ]; then \
   && pnpm --version; \
   fi
 
-COPY --from=pre-builder /gems/ /gems/
-COPY --from=pre-builder /app /app
+COPY --from=app-builder /gems/ /gems/
+COPY --from=app-builder /app /app
 
-# Copy .git_sha file from pre-builder stage
-COPY --from=pre-builder /app/.git_sha /app/.git_sha
+# Copy .git_sha file from app-builder stage
+COPY --from=app-builder /app/.git_sha /app/.git_sha
 
 WORKDIR /app
 

@@ -58,11 +58,12 @@ Everything else is in `custom/`:
 `.github/workflows/ci.yml` runs on every push to `develop` or `main`:
 
 - it runs backend lint, frontend lint, frontend tests, and the 16-shard backend test matrix
-- it builds and pushes a `linux/amd64` CE image to `ghcr.io/your-web-page/your-chat:develop-ce` and `:latest-ce` in parallel with the tests
+- it builds and pushes an amd64 dependency image `ghcr.io/your-web-page/your-chat:deps-<hash>` when the dependency files change, and reuses it when they do not change
+- it builds and pushes an amd64 CE image to `ghcr.io/your-web-page/your-chat:develop-ce` and `:latest-ce` from that dependency image, so `bundle install` and `pnpm i` are skipped on normal app builds
 - it uses GitHub Actions caching for Bundler, pnpm, and Docker Buildx layers
 - after all tests and the image build pass, it creates and pushes an annotated release tag `v<run_number>` (for example `v1`)
 
-If the repository package is private, log in with `docker login ghcr.io` before pulling. If an external webhook must receive the tag event from a non-`GITHUB_TOKEN` actor, use a personal access token secret for the tag push. The old enterprise publish workflow and other upstream workflows are removed; only `ci.yml` remains.
+Local Docker builds without `DEPS_IMAGE` still build the dependencies from `docker/Dockerfile`. If the repository package is private, log in with `docker login ghcr.io` before pulling. If an external webhook must receive the tag event from a non-`GITHUB_TOKEN` actor, use a personal access token secret for the tag push. The old enterprise publish workflow and other upstream workflows are removed; only `ci.yml` remains.
 
 ## Payment/upgrade strip in your build
 
