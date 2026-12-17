@@ -8,5 +8,5 @@ Rails.application.configure do
   next unless Rails.env.production?
 
   assume_ssl = ENV.fetch('ASSUME_SSL', nil).presence
-  config.assume_ssl = assume_ssl.nil? ? true : ActiveModel::Type::Boolean.new.cast(assume_ssl)
+  config.assume_ssl = assume_ssl.nil? || ActiveModel::Type::Boolean.new.cast(assume_ssl)
 end
