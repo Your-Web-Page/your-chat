@@ -10,13 +10,14 @@ class SuperAdmin::InstanceStatusesController < SuperAdmin::ApplicationController
   end
 
   def chatwoot_edition
-    @metrics['Your Chat edition'] = if ChatwootApp.enterprise?
-                                     'Enterprise'
-                                   elsif ChatwootApp.custom?
-                                     'Custom'
-                                   else
-                                     'Community'
-                                   end
+    @metrics['Your Chat edition'] =
+      if ChatwootApp.enterprise?
+        'Enterprise'
+      elsif ChatwootApp.custom?
+        'Custom'
+      else
+        'Community'
+      end
   end
 
   def instance_meta

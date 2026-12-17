@@ -3,7 +3,7 @@
 module Custom::BrandI18n
   # Matches the product name but leaves URLs, emails, and identifier-like names
   # such as "app.chatwoot.com" or "X-Chatwoot-Client-Version" unchanged.
-  BRAND_PATTERN = /(?<![A-Za-z0-9._@\/-])((?:your\s+)?)chatwoot(?![A-Za-z0-9_@\/-]|\.[A-Za-z])/i
+  BRAND_PATTERN = %r{(?<![A-Za-z0-9._@/-])((?:your\s+)?)chatwoot(?![A-Za-z0-9_@/-]|\.[A-Za-z])}i
 
   class << self
     def localize(value)

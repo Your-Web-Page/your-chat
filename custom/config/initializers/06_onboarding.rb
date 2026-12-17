@@ -7,9 +7,9 @@ Rails.application.config.to_prepare do
   next if Rails.env.test?
 
   dashboard_extension = Custom::DashboardOnboardingExtension
-  DashboardController.prepend(dashboard_extension) unless DashboardController.ancestors.include?(dashboard_extension)
+  DashboardController.prepend(dashboard_extension) unless DashboardController <= dashboard_extension
 
   onboarding_extension = Custom::OnboardingControllerExtension
   onboarding_controller = Installation::OnboardingController
-  onboarding_controller.prepend(onboarding_extension) unless onboarding_controller.ancestors.include?(onboarding_extension)
+  onboarding_controller.prepend(onboarding_extension) unless onboarding_controller <= onboarding_extension
 end
