@@ -4,5 +4,5 @@
 # field from AccountDashboard. Add the free feature toggles back.
 Rails.application.config.to_prepare do
   extension = Custom::AccountDashboardExtension
-  AccountDashboard.prepend(extension) unless AccountDashboard <= extension
+  AccountDashboard.prepend(extension) unless extension >= AccountDashboard
 end
