@@ -4,16 +4,15 @@ require 'rails_helper'
 
 RSpec.describe Custom::AiAssistant::KnowledgeSearchService do
   let(:account) { create(:account) }
+  let!(:shipping_entry) do
+    Custom::AiAssistantKnowledgeEntry.create!(
+      account: account, title: 'Shipping', content: 'Orders ship in 2 days.'
+    )
+  end
 
   before do
     Custom::AiAssistantKnowledgeEntry.create!(
       account: account, title: 'Refund policy', content: 'You can request a refund within 14 days.'
-    )
-  end
-
-  let!(:shipping_entry) do
-    Custom::AiAssistantKnowledgeEntry.create!(
-      account: account, title: 'Shipping', content: 'Orders ship in 2 days.'
     )
   end
 
