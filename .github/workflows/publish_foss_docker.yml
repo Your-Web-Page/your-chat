@@ -48,6 +48,9 @@ jobs:
           rm -rf enterprise
           rm -rf spec/enterprise
 
+      - name: Strip payment UI
+        run: bash custom/strip_paid_ui.sh
+
       - name: Set Chatwoot edition
         run: |
           echo -en '\nENV CW_EDITION="ce"' >> docker/Dockerfile

@@ -1,6 +1,6 @@
 # Custom extension folder
 
-All fork changes live under `custom/`. Upstream Chatwoot code is not changed, except for 4 small hook lines listed below. Keep them when you pull upstream updates.
+All fork changes live under `custom/`. Upstream Chatwoot code is not changed, except for a few small hook lines listed below. Keep them when you pull upstream updates.
 
 ## What it adds
 
@@ -17,13 +17,25 @@ All fork changes live under `custom/`. Upstream Chatwoot code is not changed, ex
    - Agent-assist button in the conversation reply box is not included yet.
 
 No code from `enterprise/` is used or copied. OpenAI models are chosen through the main `config/llm.yml` plus `Llm::FeatureRouter`. Provider defaults and model lists for OpenAI, Gemini, and NVIDIA live in `custom/config/llm.yml`.
+3. **Payment and paid-feature stripping (main app and Super Admin)**:
+   - removes Billing, Captain, Copilot, SLA, Audit Logs, Custom Roles, and paid report/settings entries from the dashboard menu
+   - blocks their routes and redirects direct URLs to the home page
+   - removes the payment pending banner, upgrade page, help center upgrade page, and paywall modal
+   - removes enterprise/paid feature cards and billing/plan/upgrade sections from **Super Admin → Settings**
+   - `custom/strip_paid_ui.sh` empties all paywall, trial, and billing Vue components during the build
+   - the customer Stripe integration (viewing a contact's Stripe payments) is not Chatwoot billing and stays in place
 
 ## Core hook lines (keep on fork updates)
 
 - `config/application.rb`: loads `custom/config/load.rb` at the end of the file.
 - `vite.shared.ts`: adds the `custom` alias for `custom/frontend`.
-- `app/javascript/entrypoints/dashboard.js`: imports `custom/ai_assistant/index.js`.
-- `app/javascript/dashboard/components-next/sidebar/Sidebar.vue`: adds the "AI Assistant" settings menu item.
+- `app/javascript/entrypoints/dashboard.js`: imports `custom/ai_assistant/index.js` (which also loads `custom/frontend/paid_strip/index.js`).
+- `app/javascript/dashboard/components-next/sidebar/Sidebar.vue`: adds the "AI Assistant" settings menu item, filters paid menu entries, and removes the sidebar trial card.
+- `app/javascript/dashboard/App.vue`: removes the payment pending banner.
+- `app/javascript/dashboard/routes/dashboard/Dashboard.vue`: disables the upgrade page.
+- `app/javascript/dashboard/routes/dashboard/settings/components/BasePaywallModal.vue`: replaces the paywall modal with an empty component.
+- `app/javascript/dashboard/routes/dashboard/helpcenter/pages/HelpCenterPageRouteView.vue`: removes the help center upgrade page fallback.
+- `.github/workflows/publish_foss_docker.yml`: runs `custom/strip_paid_ui.sh` after the enterprise strip step.
 
 Everything else is in `custom/`:
 
@@ -36,6 +48,21 @@ Everything else is in `custom/`:
 - `custom/frontend/ai_assistant/`: dashboard settings page and its English strings.
 - `custom/db/migrate/`: custom extension tables plus provider/model columns.
 - `custom/spec/`: RSpec tests for the fork features.
+- `custom/app/views/super_admin/settings/show.html.erb`: trimmed Super Admin settings view without billing, plan, upgrade, or locked feature sections.
+- `custom/lib/custom/super_admin_features_extension.rb` and `custom/config/initializers/03_strip_paid_ui.rb`: filters enterprise and paid feature cards from Super Admin settings.
+- `custom/frontend/paid_strip/`: sidebar menu filter and router guard for paid routes.
+- `custom/strip_paid_ui.sh`: build-time script that empties payment, trial, and billing Vue components and Super Admin upgrade buttons.
+
+## Payment/upgrade strip in your build
+
+The Docker build workflow already runs `custom/strip_paid_ui.sh` after `rm -rf enterprise`. If you use another build pipeline, run it in the build copy after removing `enterprise/` and before building frontend assets:
+
+```bash
+rm -rf enterprise spec/enterprise
+sh custom/strip_paid_ui.sh
+```
+
+The script changes only the build copy; keep the tracked files clean. The runtime hooks in `custom/` hide paid menus, routes, the upgrade page, the payment banner, paywall modals, and Super Admin paid cards even in development. Build-time script is needed to empty inline trial callouts and billing components from the bundle.
 
 ## Setup
 

@@ -1,4 +1,5 @@
 import router from 'dashboard/routes';
+import '../paid_strip/index.js';
 import { frontendURL } from 'dashboard/helper/URLHelper';
 import SettingsWrapper from 'dashboard/routes/dashboard/settings/SettingsWrapper.vue';
 import i18nMessages from 'dashboard/i18n';

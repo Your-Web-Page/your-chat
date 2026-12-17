@@ -71,10 +71,10 @@ export default {
       return this.windowWidth < wootConstants.SMALL_SCREEN_BREAKPOINT;
     },
     showUpgradePage() {
-      return this.upgradePageRef?.shouldShowUpgradePage;
+      return false;
     },
     isAccountPaywalled() {
-      return this.upgradePageRef?.isAccountPaywalled;
+      return false;
     },
     bypassUpgradePage() {
       return isUpgradePageBypassRoute(this.$route.name);

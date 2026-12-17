@@ -12,12 +12,12 @@ import { useSidebarKeyboardShortcuts } from './useSidebarKeyboardShortcuts';
 import { vOnClickOutside } from '@vueuse/components';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useWindowSize, useEventListener } from '@vueuse/core';
+import { filterPaidSidebarItems } from 'custom/paid_strip/sidebar.js';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import SidebarGroup from './SidebarGroup.vue';
 import SidebarProfileMenu from './SidebarProfileMenu.vue';
 import SidebarChangelogCard from './SidebarChangelogCard.vue';
-import SidebarTrialCard from './SidebarTrialCard.vue';
 import SidebarChangelogButton from './SidebarChangelogButton.vue';
 import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
 import ChannelLeaf from './ChannelLeaf.vue';
@@ -383,7 +383,7 @@ const newReportRoutes = () => [
 const reportRoutes = computed(() => newReportRoutes());
 
 const menuItems = computed(() => {
-  return [
+  return filterPaidSidebarItems([
     {
       name: 'Inbox',
       label: t('SIDEBAR.INBOX'),
@@ -996,7 +996,7 @@ const menuItems = computed(() => {
         },
       ],
     },
-  ];
+  ]);
 });
 </script>
 
@@ -1126,7 +1126,6 @@ const menuItems = computed(() => {
       <div
         class="pointer-events-none absolute inset-x-0 -top-[1.938rem] h-8 bg-gradient-to-t from-n-background to-transparent"
       />
-      <SidebarTrialCard v-if="isOnChatwootCloud && !isEffectivelyCollapsed" />
       <SidebarChangelogCard v-if="showChangelog && !isEffectivelyCollapsed" />
       <SidebarChangelogButton v-if="showChangelog && isEffectivelyCollapsed" />
       <div
