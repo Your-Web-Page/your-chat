@@ -67,8 +67,10 @@ RSpec.describe 'Custom AI assistant knowledge API', type: :request do
     end
 
     it 'updates an entry' do
-      patch "#{entries_url}/#{entry.id}", params: { title: 'Refund v2', content: 'New content' },
-                                         headers: headers, as: :json
+      patch "#{entries_url}/#{entry.id}",
+            params: { title: 'Refund v2', content: 'New content' },
+            headers: headers,
+            as: :json
 
       expect(response).to have_http_status(:success)
       expect(entry.reload.title).to eq('Refund v2')

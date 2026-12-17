@@ -3,8 +3,8 @@
 module Custom::Config
   class UnknownProviderError < StandardError; end
 
-  DEFAULT_PROVIDER = 'openai'.freeze
-  CONFIG_PATH = 'custom/config/llm.yml'.freeze
+  DEFAULT_PROVIDER = 'openai'
+  CONFIG_PATH = 'custom/config/llm.yml'
 
   class << self
     def default_provider

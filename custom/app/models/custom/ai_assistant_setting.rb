@@ -10,7 +10,7 @@ class Custom::AiAssistantSetting < ApplicationRecord
   attribute :enabled, :boolean, default: false
   attribute :max_replies_per_conversation, :integer, default: 5
   attribute :daily_reply_limit, :integer, default: 200
-  attribute :provider, :string, default: Custom::Config.default_provider
+  attribute :provider, :string, default: -> { Custom::Config.default_provider }
 
   validates :provider, inclusion: { in: ->(_) { Custom::Config.provider_ids } }
   validates :max_replies_per_conversation,

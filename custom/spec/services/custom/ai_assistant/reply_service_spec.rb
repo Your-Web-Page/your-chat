@@ -31,7 +31,7 @@ RSpec.describe Custom::AiAssistant::ReplyService do
     message = incoming_message
 
     expect { described_class.new(message: message).perform }
-      .to change { conversation.messages.outgoing.count }.by(1)
+      .to(change { conversation.messages.outgoing.count }.by(1))
 
     reply = conversation.messages.outgoing.order(:id).last
     expect(reply.content).to eq('You can return it in 14 days.')
@@ -67,7 +67,7 @@ RSpec.describe Custom::AiAssistant::ReplyService do
     message = incoming_message
 
     expect { described_class.new(message: message).perform }
-      .not_to change { conversation.messages.outgoing.count }
+      .not_to(change { conversation.messages.outgoing.count })
   end
 
   it 'does nothing after a human agent replied' do
@@ -78,7 +78,7 @@ RSpec.describe Custom::AiAssistant::ReplyService do
     message = incoming_message
 
     expect { described_class.new(message: message).perform }
-      .not_to change { conversation.messages.outgoing.count }
+      .not_to(change { conversation.messages.outgoing.count })
   end
 
   it 'does nothing when the conversation reply limit is reached' do
@@ -106,7 +106,7 @@ RSpec.describe Custom::AiAssistant::ReplyService do
                      message_type: 'incoming', content: 'Any update?')
 
     expect { described_class.new(message: old_message).perform }
-      .not_to change { conversation.messages.outgoing.count }
+      .not_to(change { conversation.messages.outgoing.count })
   end
 
   it 'hands off the conversation when the model asks for a human' do
@@ -116,7 +116,7 @@ RSpec.describe Custom::AiAssistant::ReplyService do
     message = incoming_message
 
     expect { described_class.new(message: message).perform }
-      .to change { conversation.messages.outgoing.where(private: true).count }.by(1)
+      .to(change { conversation.messages.outgoing.where(private: true).count }.by(1))
 
     expect(Custom::AiAssistantConversationState.where(conversation_id: conversation.id).count).to eq(1)
     expect(conversation.reload.team_id).to eq(team.id)
@@ -131,7 +131,7 @@ RSpec.describe Custom::AiAssistant::ReplyService do
 
     described_class.new(message: message).perform
     expect { described_class.new(message: message).perform }
-      .not_to change { conversation.messages.where(private: true).count }
+      .not_to(change { conversation.messages.where(private: true).count })
   end
 
   it 'logs the failure and sends no reply when the LLM request fails' do
@@ -140,6 +140,6 @@ RSpec.describe Custom::AiAssistant::ReplyService do
     message = incoming_message
 
     expect { described_class.new(message: message).perform }
-      .not_to change { conversation.messages.outgoing.count }
+      .not_to(change { conversation.messages.outgoing.count })
   end
 end

@@ -26,28 +26,42 @@ class Custom::AiAssistant::ChatCompletionService
   private
 
   def post_chat_completion
-    api_key = Custom::Config.api_key(@provider)
-    if api_key.blank?
-      raise ConfigurationError,
-            "AI assistant API key is not configured for #{provider_definition.fetch('display_name')}. " \
-            "Set #{provider_definition.fetch('api_key_env')}."
-    end
-
-    response = connection(api_key).post(chat_completions_url, request_payload.to_json)
-    unless response.success?
-      raise RequestError, "LLM request failed with status #{response.status}: #{response.body.to_s.truncate(MAX_ERROR_BODY_CHARS)}"
-    end
-
-    parsed = JSON.parse(response.body)
-    raise RequestError, 'LLM returned an unexpected response format' unless parsed.is_a?(Hash)
-
-    parsed
+    response = perform_request
+    raise_for_status(response)
+    parse_response(response.body)
   rescue Faraday::Error => e
     raise RequestError, "LLM request failed: #{e.message}"
   rescue JSON::ParserError => e
     raise RequestError, "Invalid LLM response: #{e.message}"
   rescue Custom::Config::UnknownProviderError => e
     raise ConfigurationError, e.message
+  end
+
+  def perform_request
+    connection(api_key).post(chat_completions_url, request_payload.to_json)
+  end
+
+  def api_key
+    key = Custom::Config.api_key(@provider)
+    return key if key.present?
+
+    raise ConfigurationError,
+          "AI assistant API key is not configured for #{provider_definition.fetch('display_name')}. " \
+          "Set #{provider_definition.fetch('api_key_env')}."
+  end
+
+  def raise_for_status(response)
+    return if response.success?
+
+    raise RequestError,
+          "LLM request failed with status #{response.status}: #{response.body.to_s.truncate(MAX_ERROR_BODY_CHARS)}"
+  end
+
+  def parse_response(body)
+    parsed = JSON.parse(body)
+    raise RequestError, 'LLM returned an unexpected response format' unless parsed.is_a?(Hash)
+
+    parsed
   end
 
   def provider_definition
@@ -101,13 +115,10 @@ class Custom::AiAssistant::ChatCompletionService
   end
 
   def normalize_answer(parsed)
-    if parsed['action'].to_s == 'handoff'
-      { 'action' => 'handoff', 'reason' => handoff_reason(parsed['reason']) }
-    elsif parsed['message'].to_s.strip.present?
-      { 'action' => 'reply', 'message' => parsed['message'].to_s.strip }
-    else
-      { 'action' => 'handoff', 'reason' => handoff_reason(parsed['reason']) }
-    end
+    message = parsed['message'].to_s.strip
+    return { 'action' => 'reply', 'message' => message } if parsed['action'].to_s != 'handoff' && message.present?
+
+    { 'action' => 'handoff', 'reason' => handoff_reason(parsed['reason']) }
   end
 
   def handoff_reason(reason)

@@ -36,6 +36,7 @@ No code from `enterprise/` is used or copied. OpenAI models are chosen through t
 - `app/javascript/dashboard/routes/dashboard/settings/components/BasePaywallModal.vue`: replaces the paywall modal with an empty component.
 - `app/javascript/dashboard/routes/dashboard/helpcenter/pages/HelpCenterPageRouteView.vue`: removes the help center upgrade page fallback.
 - `.github/workflows/publish_foss_docker.yml`: runs `custom/strip_paid_ui.sh` after the enterprise strip step.
+- `.github/workflows/run_foss_spec.yml`: runs `bundle exec rake db:migrate` after `db:schema:load` so CI creates the custom tables.
 
 Everything else is in `custom/`:
 
@@ -52,6 +53,10 @@ Everything else is in `custom/`:
 - `custom/lib/custom/super_admin_features_extension.rb` and `custom/config/initializers/03_strip_paid_ui.rb`: filters enterprise and paid feature cards from Super Admin settings.
 - `custom/frontend/paid_strip/`: sidebar menu filter and router guard for paid routes.
 - `custom/strip_paid_ui.sh`: build-time script that empties payment, trial, and billing Vue components and Super Admin upgrade buttons.
+
+## Docker images
+
+The FOSS workflow publishes `ghcr.io/your-web-page/your-chat:<branch>-ce` (and `latest-ce` for `master`). The `develop` branch image is `ghcr.io/your-web-page/your-chat:develop-ce`, which `docker-compose.production.yaml` uses. The workflow logs in to GHCR with the repository `GITHUB_TOKEN` and needs `packages: write` permission. If the package is private, log in with `docker login ghcr.io` before pulling.
 
 ## Payment/upgrade strip in your build
 

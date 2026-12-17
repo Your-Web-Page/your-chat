@@ -27,15 +27,16 @@ RSpec.describe 'Custom AI assistant settings API', type: :request do
       get settings_url, headers: admin.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:success)
-      body = response.parsed_body
-      expect(body['enabled']).to be(false)
-      expect(body['instructions']).to eq('')
-      expect(body['max_replies_per_conversation']).to eq(5)
-      expect(body['daily_reply_limit']).to eq(200)
-      expect(body['inbox_ids']).to eq([])
-      expect(body['provider']).to eq('openai')
-      expect(body['model']).to eq('')
-      expect(body['providers'].map { |provider| provider['id'] }).to eq(%w[openai gemini nvidia])
+      expect(response.parsed_body).to include(
+        'enabled' => false,
+        'instructions' => '',
+        'max_replies_per_conversation' => 5,
+        'daily_reply_limit' => 200,
+        'inbox_ids' => [],
+        'provider' => 'openai',
+        'model' => ''
+      )
+      expect(response.parsed_body['providers'].map { |provider| provider['id'] }).to eq(%w[openai gemini nvidia])
     end
   end
 
@@ -65,14 +66,16 @@ RSpec.describe 'Custom AI assistant settings API', type: :request do
 
       expect(response).to have_http_status(:success)
       setting = Custom::AiAssistantSetting.find_by!(account_id: account.id)
-      expect(setting.enabled?).to be(true)
-      expect(setting.provider).to eq('gemini')
-      expect(setting.model).to eq('gemini-4-carbon')
-      expect(setting.instructions).to eq('Be kind and brief.')
-      expect(setting.max_replies_per_conversation).to eq(3)
-      expect(setting.daily_reply_limit).to eq(50)
-      expect(setting.handoff_label).to eq('needs-human')
-      expect(setting.handoff_team_id).to eq(team.id)
+      expect(setting).to have_attributes(
+        enabled: true,
+        provider: 'gemini',
+        model: 'gemini-4-carbon',
+        instructions: 'Be kind and brief.',
+        max_replies_per_conversation: 3,
+        daily_reply_limit: 50,
+        handoff_label: 'needs-human',
+        handoff_team_id: team.id
+      )
       expect(Custom::AiAssistantInbox.where(account_id: account.id).pluck(:inbox_id)).to eq([inbox.id])
       expect(response.parsed_body['inbox_ids']).to eq([inbox.id])
     end

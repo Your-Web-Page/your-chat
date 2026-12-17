@@ -145,11 +145,11 @@ describe('Dashboard', () => {
   });
 
   describe('when the account is paywalled', () => {
-    it('replaces the routed content with the upgrade page', async () => {
+    it('keeps the routed content and hides the upgrade page', async () => {
       await mountDashboard({ paywalled: true });
 
-      expect(wrapper.find('.routed-content').exists()).toBe(false);
-      expect(wrapper.find('.upgrade-page').isVisible()).toBe(true);
+      expect(wrapper.find('.routed-content').exists()).toBe(true);
+      expect(wrapper.find('.upgrade-page').isVisible()).toBe(false);
     });
 
     it('keeps the command bar mounted', async () => {
@@ -159,10 +159,10 @@ describe('Dashboard', () => {
       expect(commandBar.mounts).toBe(1);
     });
 
-    it('marks the command bar as paywalled', async () => {
+    it('keeps the command bar as not paywalled', async () => {
       await mountDashboard({ paywalled: true });
 
-      expect(isCommandBarPaywalled()).toBe(true);
+      expect(isCommandBarPaywalled()).toBe(false);
     });
 
     it.each(['metaKey', 'ctrlKey'])('opens on %s + k', async modifier => {
@@ -175,16 +175,16 @@ describe('Dashboard', () => {
   });
 
   describe('across the paywall transition', () => {
-    it('does not remount the command bar when the upgrade page takes over', async () => {
+    it('keeps the routed content and command bar when the account becomes paywalled', async () => {
       const { isPaywalled, commandBar } = await mountDashboard();
 
       isPaywalled.value = true;
       await nextTick();
 
-      expect(wrapper.find('.routed-content').exists()).toBe(false);
+      expect(wrapper.find('.routed-content').exists()).toBe(true);
       expect(wrapper.find('.command-bar').exists()).toBe(true);
       expect(commandBar.mounts).toBe(1);
-      expect(isCommandBarPaywalled()).toBe(true);
+      expect(isCommandBarPaywalled()).toBe(false);
     });
 
     it('keeps handling the hotkey after the upgrade page takes over', async () => {
@@ -224,16 +224,16 @@ describe('Dashboard', () => {
       expect(wrapper.find('.upgrade-page').isVisible()).toBe(false);
     });
 
-    it('still marks the command bar as paywalled', async () => {
+    it('keeps the command bar as not paywalled on bypass routes', async () => {
       await mountDashboard({
         paywalled: true,
         routeName: 'billing_settings_index',
       });
 
-      expect(isCommandBarPaywalled()).toBe(true);
+      expect(isCommandBarPaywalled()).toBe(false);
     });
 
-    it('keeps one command bar when navigating away from the upgrade page', async () => {
+    it('keeps one command bar when navigating to a bypass route', async () => {
       const { router, commandBar } = await mountDashboard({ paywalled: true });
 
       await router.push({ name: 'billing_settings_index' });
@@ -241,7 +241,7 @@ describe('Dashboard', () => {
 
       expect(wrapper.find('.routed-content').exists()).toBe(true);
       expect(commandBar.mounts).toBe(1);
-      expect(isCommandBarPaywalled()).toBe(true);
+      expect(isCommandBarPaywalled()).toBe(false);
     });
   });
 });

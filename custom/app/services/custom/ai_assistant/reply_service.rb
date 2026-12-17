@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class Custom::AiAssistant::ReplyService
-  AGENT_BOT_NAME = 'AI Assistant'.freeze
-  AGENT_BOT_DESCRIPTION = 'Sends replies written by the custom AI assistant'.freeze
+  AGENT_BOT_NAME = 'AI Assistant'
+  AGENT_BOT_DESCRIPTION = 'Sends replies written by the custom AI assistant'
   MAX_REPLY_CHARS = 150_000
   MAX_HANDOFF_NOTE_CHARS = 1000
   MAX_HANDOFF_REASON_CHARS = 500
@@ -14,19 +14,12 @@ class Custom::AiAssistant::ReplyService
   end
 
   def perform
-    return unless triggerable?
-    return unless setting&.enabled?
-    return unless inbox_enabled?
-    return unless auto_reply_eligible?
+    return unless eligible_to_reply?
 
     answer = answer_for_customer
     return if answer.blank?
 
-    if answer['action'] == 'handoff'
-      handoff!(answer['reason'])
-    else
-      create_reply!(answer['message'])
-    end
+    deliver_answer(answer)
   rescue Custom::AiAssistant::ChatCompletionService::ConfigurationError => e
     Rails.logger.warn("[Custom::AiAssistant] #{e.message}")
   rescue Custom::AiAssistant::ChatCompletionService::RequestError => e
@@ -38,6 +31,18 @@ class Custom::AiAssistant::ReplyService
   end
 
   private
+
+  def eligible_to_reply?
+    triggerable? && setting&.enabled? && inbox_enabled? && auto_reply_eligible?
+  end
+
+  def deliver_answer(answer)
+    if answer['action'] == 'handoff'
+      handoff!(answer['reason'])
+    else
+      create_reply!(answer['message'])
+    end
+  end
 
   def triggerable?
     @message.incoming? && !@message.private? && @message.content.present? && @conversation.inbox.web_widget?
@@ -52,13 +57,16 @@ class Custom::AiAssistant::ReplyService
   end
 
   def auto_reply_eligible?
-    (@conversation.open? || @conversation.pending?) &&
-      @conversation.assignee_id.blank? &&
-      !human_replied? &&
-      !handed_off? &&
-      latest_message? &&
-      !conversation_limit_reached? &&
-      !daily_limit_reached?
+    conversation_ready_for_reply? && !human_replied? && !handed_off? &&
+      latest_message? && !limits_reached?
+  end
+
+  def conversation_ready_for_reply?
+    (@conversation.open? || @conversation.pending?) && @conversation.assignee_id.blank?
+  end
+
+  def limits_reached?
+    conversation_limit_reached? || daily_limit_reached?
   end
 
   def answer_for_customer
@@ -94,15 +102,7 @@ class Custom::AiAssistant::ReplyService
   end
 
   def reply_allowed_after_lock?
-    setting.present? && setting.enabled? &&
-      inbox_enabled? &&
-      (@conversation.open? || @conversation.pending?) &&
-      @conversation.assignee_id.blank? &&
-      !human_replied? &&
-      !handed_off? &&
-      latest_message? &&
-      !conversation_limit_reached? &&
-      !daily_limit_reached?
+    setting&.enabled? && inbox_enabled? && auto_reply_eligible?
   end
 
   def handoff!(reason)
@@ -116,11 +116,8 @@ class Custom::AiAssistant::ReplyService
   end
 
   def handoff_allowed_after_lock?
-    setting.present? && setting.enabled? &&
-      inbox_enabled? &&
-      @conversation.assignee_id.blank? &&
-      !human_replied? &&
-      !handed_off?
+    setting&.enabled? && inbox_enabled? && @conversation.assignee_id.blank? &&
+      !human_replied? && !handed_off?
   end
 
   def mark_handed_off!(reason)
@@ -163,7 +160,7 @@ class Custom::AiAssistant::ReplyService
   end
 
   def human_replied?
-    @conversation.messages.outgoing.where(private: false, sender_type: 'User').exists?
+    @conversation.messages.outgoing.exists?(private: false, sender_type: 'User')
   end
 
   def handed_off?

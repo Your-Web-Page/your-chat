@@ -20,5 +20,12 @@ defineProps({
 </script>
 
 <template>
-  <div />
+  <div
+    class="hidden"
+    aria-hidden="true"
+    :data-feature-prefix="featurePrefix"
+    :data-i18n-key="i18nKey"
+    :data-chatwoot-cloud="isOnChatwootCloud"
+    :data-super-admin="isSuperAdmin"
+  />
 </template>
