@@ -29,7 +29,7 @@ No code from `enterprise/` is used or copied. OpenAI models are chosen through t
    - logo files live in `custom/brand-assets/` and are copied over `public/brand-assets/` during the Docker build; upstream tracked assets are unchanged
    - Super Admin brand and standalone views are overridden in `custom/app/views/super_admin/application/`
    - fresh deployments show the onboarding form even when the Redis onboarding key set by `db:seed` is missing (for example after Redis data is cleared), as long as the database has no users
-5. **Super Admin forms behind an HTTPS proxy**: when `FRONTEND_URL` starts with `https://` (or `FORCE_SSL=true`), Rails assumes the reverse proxy ended TLS. Without this, Super Admin form posts fail with 422 (`InvalidAuthenticityToken`) because Rails sees `http://` while the browser sends an `https://` origin.
+5. **Super Admin forms behind an HTTPS proxy**: in production, Rails assumes the reverse proxy ended TLS, so `request.base_url` uses `https://` even when Cloudflare connects to the origin over HTTP. Without this, Super Admin form posts fail with 422 (`InvalidAuthenticityToken`) because Rails sees `http://` while the browser sends an `https://` origin. Keep `FORCE_SSL=false` behind Cloudflare Flexible SSL to avoid redirect loops. Set `ASSUME_SSL=false` only for a plain-HTTP production site.
 
 ## Branding settings
 
@@ -68,7 +68,7 @@ Everything else is in `custom/`:
 - `custom/config/llm.yml` and `custom/config/initializers/01_llm_models.rb`: adds the `ai_assistant` feature to `Llm::Models` without editing `config/llm.yml`, and defines the AI provider presets.
 - `custom/config/initializers/02_routes.rb`: adds `/api/v1/accounts/:account_id/custom_ai/*` routes.
 - `custom/config/initializers/04_branding.rb`, `custom/lib/custom/branding.rb`, `custom/lib/custom/branding_extension.rb`, `custom/config/branding.yml`: overrides branding values from env/defaults.
-- `custom/config/initializers/05_assume_ssl.rb`: makes Rails assume HTTPS when `FRONTEND_URL` uses `https://` or `FORCE_SSL` is true, so Super Admin form posts pass the CSRF origin check behind Dokploy/Traefik.
+- `custom/config/initializers/05_assume_ssl.rb`: makes Rails assume HTTPS in production (disable with `ASSUME_SSL=false`), so Super Admin form posts pass the CSRF origin check behind Cloudflare/Dokploy/Traefik.
 - `custom/config/initializers/06_onboarding.rb`, `custom/lib/custom/installation_onboarding.rb`, `custom/lib/custom/dashboard_onboarding_extension.rb`, `custom/lib/custom/onboarding_controller_extension.rb`: show onboarding on fresh databases even when the Redis key is missing.
 - `custom/brand-assets/`: default logo, dark logo, and thumbnail SVG files. `docker/Dockerfile` copies them over `public/brand-assets/` in the app build.
 - `custom/app/views/super_admin/application/`: Super Admin brand and standalone login views using the fork brand.

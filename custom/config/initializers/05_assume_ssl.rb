@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
-# TLS often ends at the reverse proxy (Dokploy/Traefik). Rails must know the
+# TLS often ends at Cloudflare or another reverse proxy. Rails must know the
 # browser used HTTPS, or the Origin check on Super Admin forms fails with 422
-# because request.base_url is http://. See chatwoot/chatwoot#9880.
+# because request.base_url is http://. Do not enable force_ssl here: behind
+# Cloudflare Flexible SSL it causes a redirect loop.
 Rails.application.configure do
-  force_ssl = ActiveModel::Type::Boolean.new.cast(ENV.fetch('FORCE_SSL', false))
-  https_frontend = ENV.fetch('FRONTEND_URL', '').start_with?('https://')
+  next unless Rails.env.production?
 
-  config.assume_ssl = true if force_ssl || https_frontend
+  assume_ssl = ENV.fetch('ASSUME_SSL', nil).presence
+  config.assume_ssl = assume_ssl.nil? ? true : ActiveModel::Type::Boolean.new.cast(assume_ssl)
 end
