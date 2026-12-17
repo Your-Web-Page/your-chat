@@ -85,7 +85,7 @@ Everything else is in `custom/`:
 `.github/workflows/ci.yml` runs on every push to `develop` or `main`:
 
 - it runs backend lint, frontend lint, frontend tests, and the 16-shard backend test matrix
-- it builds and pushes an amd64 dependency image `ghcr.io/your-web-page/your-chat:deps-<hash>` when the dependency files change, and reuses it when they do not change
+- it builds and pushes an amd64 dependency image `ghcr.io/your-web-page/your-chat:deps` (also tagged `deps-<commit>`) when `Gemfile`, `Gemfile.lock`, `package.json`, or `pnpm-lock.yaml` change, and reuses it when they do not change; run the workflow manually to force a dependency rebuild
 - it builds and pushes an amd64 CE image to `ghcr.io/your-web-page/your-chat:develop-ce` and `:latest-ce` from that dependency image, so `bundle install` and `pnpm i` are skipped on normal app builds
 - it uses GitHub Actions caching for Bundler, pnpm, and Docker Buildx layers
 - after all tests and the image build pass, it creates and pushes an annotated release tag `v<run_number>` (for example `v1`)

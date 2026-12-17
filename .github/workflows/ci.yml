@@ -140,10 +140,10 @@ jobs:
 
   deps-image:
     runs-on: ubuntu-latest
-    outputs:
-      image: ${{ steps.meta.outputs.image }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Login to GitHub Container Registry
@@ -152,21 +152,28 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Choose dependency image tag
-        id: meta
-        run: |
-          HASH=$(sha256sum Gemfile Gemfile.lock package.json pnpm-lock.yaml docker/Dockerfile | sha256sum | cut -c1-16)
-          echo "image=${{ env.IMAGE }}:deps-$HASH" >> "$GITHUB_OUTPUT"
-      - name: Check if dependency image exists
+      - name: Check dependency changes
         id: check
         run: |
-          if docker buildx imagetools inspect "${{ steps.meta.outputs.image }}" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
+          SHOULD_BUILD=false
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            SHOULD_BUILD=true
+          elif ! docker buildx imagetools inspect "${{ env.IMAGE }}:deps" >/dev/null 2>&1; then
+            SHOULD_BUILD=true
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            BASE="${{ github.event.before }}"
+            if ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+              git fetch --depth=1 origin "$BASE" >/dev/null 2>&1 || true
+            fi
+            if ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+              SHOULD_BUILD=true
+            elif git diff --name-only "$BASE" "${{ github.sha }}" -- Gemfile Gemfile.lock package.json pnpm-lock.yaml | grep -q .; then
+              SHOULD_BUILD=true
+            fi
           fi
+          echo "build=$SHOULD_BUILD" >> "$GITHUB_OUTPUT"
       - name: Build and push dependency image
-        if: steps.check.outputs.exists != 'true'
+        if: steps.check.outputs.build == 'true'
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -175,8 +182,8 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            ${{ steps.meta.outputs.image }}
             ${{ env.IMAGE }}:deps
+            ${{ env.IMAGE }}:deps-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -210,7 +217,7 @@ jobs:
           push: true
           pull: true
           build-args: |
-            DEPS_IMAGE=${{ needs.deps-image.outputs.image }}
+            DEPS_IMAGE=${{ env.IMAGE }}:deps
           tags: |
             ${{ env.IMAGE }}:develop-ce
             ${{ env.IMAGE }}:latest-ce
