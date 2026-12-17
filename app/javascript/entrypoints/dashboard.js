@@ -20,6 +20,7 @@ import router, { initalizeRouter } from 'dashboard/routes';
 import store from 'dashboard/store';
 // Fork extension entry point. Keep this line when updating the fork.
 import 'custom/ai_assistant/index.js';
+import { localizeBrandMessages } from 'custom/brand/i18n.js';
 import constants from 'dashboard/constants/globals';
 import * as Sentry from '@sentry/vue';
 import {
@@ -40,7 +41,7 @@ const i18n = createI18n({
   legacy: false, // https://github.com/intlify/vue-i18n/issues/1902
   locale: 'en',
   fallbackLocale: 'en',
-  messages: i18nMessages,
+  messages: localizeBrandMessages(i18nMessages),
 });
 
 sync(store, router);

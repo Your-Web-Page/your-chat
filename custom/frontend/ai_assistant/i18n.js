@@ -3,7 +3,7 @@ export default {
     CUSTOM_AI_ASSISTANT: {
       TITLE: 'AI Assistant',
       DESCRIPTION:
-        'Set up your own AI assistant and remove Chatwoot branding. The assistant uses your own API key from OpenAI, Google Gemini, or NVIDIA.',
+        'Set up your own AI assistant and remove Your Chat branding. The assistant uses your own API key from OpenAI, Google Gemini, or NVIDIA.',
       LOADING: 'Loading AI assistant settings...',
       LOAD_ERROR: 'Could not load AI assistant settings.',
       SAVE: 'Save',
@@ -11,8 +11,8 @@ export default {
       BRANDING: {
         TITLE: 'Branding',
         DESCRIPTION:
-          'Hide the "Powered by Chatwoot" branding in the widget and help center.',
-        HIDE_LABEL: 'Hide Chatwoot branding',
+          'Hide the "Powered by Your Chat" branding in the widget and help center.',
+        HIDE_LABEL: 'Hide Your Chat branding',
         SAVED: 'Branding setting saved.',
       },
       SETTINGS: {
